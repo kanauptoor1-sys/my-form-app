@@ -12,89 +12,111 @@
     html, body {
       margin: 0;
       height: 100%;
-      display: flex;
-      flex-direction: column;
       font-family: system-ui, -apple-system, sans-serif;
+      background: #f5f7fb;
       overflow: hidden;
     }
-    #install-bar {
-      display: none;
+    #install-screen {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
       align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 10px 14px;
-      background: #1a73e8;
-      color: #ffffff;
-      font-size: 14px;
+      justify-content: center;
+      gap: 16px;
+      padding: 24px;
+      text-align: center;
     }
     #install-btn {
-      background: #ffffff;
-      color: #1a73e8;
+      width: 170px;
+      height: 170px;
+      border-radius: 50%;
       border: 0;
-      border-radius: 6px;
-      padding: 8px 14px;
+      background: #1a73e8;
+      color: #ffffff;
+      font-size: 20px;
       font-weight: 700;
-      font-size: 14px;
-      white-space: nowrap;
+      line-height: 1.25;
+      padding: 16px;
       cursor: pointer;
+      box-shadow: 0 10px 28px rgba(26, 115, 232, 0.35);
     }
-    iframe {
-      flex: 1;
+    #install-btn:active {
+      transform: scale(0.97);
+    }
+    #hint {
+      margin: 0;
+      max-width: 280px;
+      color: #4b5563;
+      font-size: 14px;
+      line-height: 1.4;
+    }
+    #form-frame {
+      display: none;
       width: 100%;
+      height: 100%;
       border: 0;
     }
   </style>
 </head>
 <body>
-  <div id="install-bar">
-    <span id="install-text">Save Home Fix for 1-tap AC booking</span>
-    <button id="install-btn" type="button">Install App</button>
+  <div id="install-screen">
+    <button id="install-btn" type="button">Install<br />Home Fix</button>
+    <p id="hint"></p>
   </div>
 
-  <iframe
-    src="https://google.com"
-    title="Book Home AC Technician">
-  </iframe>
+  <iframe id="form-frame" title="Book Home AC Technician"></iframe>
 
   <script>
+    const FORM_URL =
+      "https://google.com";
+
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("./sw.js");
     }
 
-    const bar = document.getElementById("install-bar");
-    const text = document.getElementById("install-text");
-    const btn = document.getElementById("install-btn");
+    const installScreen = document.getElementById("install-screen");
+    const installBtn = document.getElementById("install-btn");
+    const hint = document.getElementById("hint");
+    const formFrame = document.getElementById("form-frame");
+
     const isInstalled =
       window.matchMedia("(display-mode: standalone)").matches ||
       window.navigator.standalone === true;
 
+    function showForm() {
+      installScreen.style.display = "none";
+      formFrame.src = FORM_URL;
+      formFrame.style.display = "block";
+    }
+
+    if (isInstalled) {
+      showForm();
+    }
+
     let deferredPrompt = null;
 
     window.addEventListener("beforeinstallprompt", (event) => {
-      if (isInstalled) return;
       event.preventDefault();
       deferredPrompt = event;
-      bar.style.display = "flex";
+      hint.textContent = "";
     });
 
-    btn.addEventListener("click", async () => {
-      if (!deferredPrompt) return;
-      deferredPrompt.prompt();
-      await deferredPrompt.userChoice;
-      deferredPrompt = null;
-      bar.style.display = "none";
+    installBtn.addEventListener("click", async () => {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        await deferredPrompt.userChoice;
+        deferredPrompt = null;
+        return;
+      }
+      const isIos = /iphone|ipad|ipod/i.test(window.navigator.userAgent);
+      hint.textContent = isIos
+        ? "Tap Share, then Add to Home Screen."
+        : "Open browser menu (⋮) and tap Install app or Add to Home screen.";
     });
 
     window.addEventListener("appinstalled", () => {
-      bar.style.display = "none";
+      hint.textContent = "Installed! Open Home Fix from your home screen.";
     });
-
-    const isIos = /iphone|ipad|ipod/i.test(window.navigator.userAgent);
-    if (isIos && !isInstalled) {
-      text.textContent = "iPhone: tap Share, then Add to Home Screen";
-      btn.style.display = "none";
-      bar.style.display = "flex";
-    }
   </script>
 </body>
 </html>
