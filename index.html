@@ -8,15 +8,92 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" href="./icon-512.png" />
   <style>
-    html, body { margin: 0; height: 100%; overflow: hidden; }
-    iframe { width: 100%; height: 100%; border: 0; }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      font-family: system-ui, -apple-system, sans-serif;
+      overflow: hidden;
+    }
+    #install-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      background: #1a73e8;
+      color: #ffffff;
+      font-size: 14px;
+    }
+    #install-btn {
+      background: #ffffff;
+      color: #1a73e8;
+      border: 0;
+      border-radius: 6px;
+      padding: 8px 14px;
+      font-weight: 700;
+      font-size: 14px;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    iframe {
+      flex: 1;
+      width: 100%;
+      border: 0;
+    }
   </style>
 </head>
 <body>
-  <iframe src="https://docs.google.com/forms/d/e/1FAIpQLSc2312JIoDmxoSEOPCcBeu051BpYouExnfxMysPwO126gi2kw/viewform?embedded=true" title="Form"></iframe>
+  <div id="install-bar">
+    <span id="install-text">Save Home Fix for 1-tap AC booking</span>
+    <button id="install-btn" type="button">Install App</button>
+  </div>
+
+  <iframe
+    src="https://google.com"
+    title="Book Home AC Technician">
+  </iframe>
+
   <script>
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("./sw.js");
+    }
+
+    const bar = document.getElementById("install-bar");
+    const text = document.getElementById("install-text");
+    const btn = document.getElementById("install-btn");
+    const isInstalled =
+      window.matchMedia("(display-mode: standalone)").matches ||
+      window.navigator.standalone === true;
+
+    let deferredPrompt = null;
+
+    window.addEventListener("beforeinstallprompt", (event) => {
+      if (isInstalled) return;
+      event.preventDefault();
+      deferredPrompt = event;
+      bar.style.display = "flex";
+    });
+
+    btn.addEventListener("click", async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      bar.style.display = "none";
+    });
+
+    window.addEventListener("appinstalled", () => {
+      bar.style.display = "none";
+    });
+
+    const isIos = /iphone|ipad|ipod/i.test(window.navigator.userAgent);
+    if (isIos && !isInstalled) {
+      text.textContent = "iPhone: tap Share, then Add to Home Screen";
+      btn.style.display = "none";
+      bar.style.display = "flex";
     }
   </script>
 </body>
