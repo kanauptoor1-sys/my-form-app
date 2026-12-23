@@ -1,6 +1,6 @@
 {
   "name": "Book Home AC Technician",
-  "short_name": "AC Booking",
+  "short_name": "Home Fix",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
